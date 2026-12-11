@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesper — Direct Chat, Presence & Sync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Rail: Presence & Voice-to-Status -->
+    <aside class="rail-left">
+      <header class="brand-bar">
+        <div class="brand-id">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="1.75" />
+              <path d="M7.5 8.5L12 16.5L16.5 8.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <div>
+            <h1 class="brand-title">VESPER</h1>
+            <div class="conn-meta">
+              <span id="connDot" class="conn-dot is-offline"></span>
+              <span id="connLabel" class="conn-label">Disconnected</span>
+              <span class="conn-sep">/</span>
+              <span id="roomCodeBadge" class="mono-tag">ROOM</span>
+            </div>
+          </div>
+        </div>
+        <button id="openSettingsBtn" class="icon-btn" type="button" title="Connection & Profile" aria-label="Connection and Profile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Friend Live Presence Card -->
+      <section class="panel-card friend-card" aria-label="Friend Status">
+        <div class="section-head">
+          <span class="section-eyebrow">FRIEND PRESENCE</span>
+          <button id="nudgeFriendBtn" class="ghost-pill" type="button" title="Send a quick ping to your friend">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span>Ping</span>
+          </button>
+        </div>
+
+        <div class="friend-identity">
+          <div class="avatar-wrap">
+            <div id="friendAvatar" class="avatar-box">--</div>
+            <span id="friendStatusDot" class="status-dot status-offline"></span>
+          </div>
+          <div class="friend-meta">
+            <div class="friend-name-row">
+              <h2 id="friendName" class="friend-name">Waiting for friend</h2>
+              <span id="friendStatusBadge" class="status-badge status-offline">Offline</span>
+            </div>
+            <div class="friend-loc-row">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="friendLocation">No location set</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="friend-note-box">
+          <div class="friend-note-top">
+            <p id="friendNote" class="friend-note">Share your room code so your friend can join and sync their status.</p>
+            <span id="friendVoiceTag" class="voice-tag hidden" title="Updated via Voice-to-Status">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              </svg>
+              <span>Voice</span>
+            </span>
+          </div>
+          <div class="friend-footer-meta">
+            <span id="friendReturnTimer" class="mono-pill hidden">Back in 00:00</span>
+            <span id="friendLastSeen" class="muted-mono">Last seen --</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voice-to-Status Panel (Zero-AI Built-in Speech Engine) -->
+      <section class="panel-card voice-card" aria-label="Voice Status">
+        <div class="section-head">
+          <span class="section-eyebrow">VOICE TO STATUS</span>
+          <select id="speechLangSelect" class="mini-select" aria-label="Speech Recognition Language" title="Spoken input language">
+            <option value="en-US">Speech: EN</option>
+            <option value="fa-IR">Speech: FA</option>
+          </select>
+        </div>
+
+        <button id="voiceStatusBtn" class="voice-trigger" type="button">
+          <span class="voice-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </span>
+          <span class="voice-trigger-copy">
+            <strong id="voiceBtnTitle">Speak Status Update</strong>
+            <small id="voiceBtnSub">Tap to speak, tap again to publish</small>
+          </span>
+          <span id="voiceWave" class="voice-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+        </button>
+
+        <div id="voicePreviewBox" class="voice-preview hidden">
+          <span class="voice-preview-label">LIVE TRANSCRIPT</span>
+          <p id="voicePreviewText" class="voice-preview-text">Listening...</p>
+        </div>
+      </section>
+
+      <!-- My Presence & Whereabouts Controls -->
+      <section class="panel-card my-presence-card" aria-label="Your Presence">
+        <div class="section-head">
+          <span class="section-eyebrow">YOUR STATUS</span>
+          <span id="myDisplayNameLabel" class="muted-mono">You</span>
+        </div>
+
+        <div class="status-grid" role="radiogroup" aria-label="Presence state">
+          <button class="status-chip is-active" data-status="online" type="button"><span class="dot status-online"></span>Online</button>
+          <button class="status-chip" data-status="idle" type="button"><span class="dot status-idle"></span>Idle</button>
+          <button class="status-chip" data-status="afk" type="button"><span class="dot status-afk"></span>AFK</button>
+          <button class="status-chip" data-status="busy" type="button"><span class="dot status-busy"></span>Busy</button>
+          <button class="status-chip" data-status="out" type="button"><span class="dot status-out"></span>Out</button>
+          <button class="status-chip" data-status="offline" type="button"><span class="dot status-offline"></span>Offline</button>
+        </div>
+
+        <div class="sub-label">WHEREABOUTS</div>
+        <div class="location-chips" id="locationChips">
+          <button class="loc-chip is-active" data-loc="At Desk" type="button">At Desk</button>
+          <button class="loc-chip" data-loc="Gaming" type="button">Gaming</button>
+          <button class="loc-chip" data-loc="Commuting" type="button">Commuting</button>
+          <button class="loc-chip" data-loc="Grabbing Coffee" type="button">Coffee</button>
+          <button class="loc-chip" data-loc="At Gym" type="button">At Gym</button>
+          <button class="loc-chip" data-loc="Studying" type="button">Studying</button>
+          <button class="loc-chip" data-loc="Outside" type="button">Outside</button>
+          <button class="loc-chip" data-loc="Sleeping" type="button">Sleeping</button>
+        </div>
+
+        <form id="customStatusForm" class="custom-status-form">
+          <input id="customNoteInput" class="text-input" type="text" maxlength="120" placeholder="Custom status note..." />
+          <div class="return-row">
+            <span class="sub-label-inline">Return in:</span>
+            <div class="return-pills">
+              <button class="mini-pill" data-return="15" type="button">15m</button>
+              <button class="mini-pill" data-return="30" type="button">30m</button>
+              <button class="mini-pill" data-return="60" type="button">1h</button>
+              <button class="mini-pill" data-return="0" type="button">Clear</button>
+            </div>
+            <button class="btn-white-sm" type="submit">Set</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+
+    <!-- Center Stage: 1-on-1 Chat -->
+    <main class="chat-stage">
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <h2 id="chatHeaderTitle" class="chat-title">Direct Channel</h2>
+          <span id="typingIndicator" class="typing-indicator">End-to-end room sync active</span>
+        </div>
+        <div class="chat-header-actions">
+          <button id="togglePlansDrawerBtn" class="ghost-pill mobile-only" type="button">Plans</button>
+        </div>
+      </header>
+
+      <div id="nudgeBanner" class="nudge-banner hidden" role="status">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span id="nudgeBannerText">Your friend pinged you</span>
+      </div>
+
+      <section id="messageList" class="message-list" aria-label="Chat messages">
+        <div class="empty-state" id="chatEmptyState">
+          <div class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <h3>Quiet Channel</h3>
+          <p>Start a message, speak a status update, or push a synced hangout timer to your friend.</p>
+        </div>
+      </section>
+
+      <form id="chatComposer" class="chat-composer">
+        <button id="voiceChatBtn" class="icon-btn composer-mic" type="button" title="Dictate message with voice" aria-label="Dictate message with voice">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+            <line x1="8" y1="23" x2="16" y2="23" />
+          </svg>
+        </button>
+        <input id="chatInput" class="composer-input" type="text" autocomplete="off" placeholder="Write a message..." />
+        <button class="btn-white-send" type="submit" aria-label="Send message">
+          <span>Send</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </form>
+    </main>
+
+    <!-- Right Rail: Synced Hangout Scheduler & Timers -->
+    <aside id="plansRail" class="rail-right">
+      <header class="rail-right-head">
+        <div>
+          <span class="section-eyebrow">COORDINATE</span>
+          <h2 class="rail-title">Synced Plans</h2>
+        </div>
+        <button id="toggleNewPlanBtn" class="btn-white-sm" type="button">New Plan</button>
+      </header>
+
+      <form id="newPlanForm" class="panel-card plan-form hidden">
+        <label class="field-label">
+          <span>Title</span>
+          <input id="planTitleInput" class="text-input" type="text" required maxlength="60" placeholder="Gaming session, Call, Coffee..." />
+        </label>
+
+        <div class="quick-time-row">
+          <button class="mini-pill" data-offset-min="15" type="button">+15m</button>
+          <button class="mini-pill" data-offset-min="30" type="button">+30m</button>
+          <button class="mini-pill" data-offset-min="60" type="button">+1h</button>
+          <button class="mini-pill" data-offset-min="120" type="button">+2h</button>
+        </div>
+
+        <label class="field-label">
+          <span>Date & Time (Syncs to friend)</span>
+          <input id="planTimeInput" class="text-input mono-input" type="datetime-local" required />
+        </label>
+
+        <label class="field-label">
+          <span>Note (Optional)</span>
+          <input id="planNoteInput" class="text-input" type="text" maxlength="100" placeholder="Discord voice, ranked queue..." />
+        </label>
+
+        <div class="plan-form-actions">
+          <button id="cancelPlanFormBtn" class="ghost-pill" type="button">Cancel</button>
+          <button class="btn-white-sm" type="submit">Sync to Friend</button>
+        </div>
+      </form>
+
+      <div id="scheduleList" class="schedule-list">
+        <div class="empty-plans" id="plansEmptyState">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <p>No synced plans yet. Create a time and it will appear live on your friend's screen with a countdown.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Connection & Profile Setup Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="section-eyebrow">CONNECTION & IDENTITY</span>
+          <h2 id="settingsTitle" class="rail-title">Room Setup</h2>
+        </div>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="modal-form">
+        <label class="field-label">
+          <span>Display Name</span>
+          <input id="displayNameInput" class="text-input" type="text" required maxlength="32" placeholder="Mikaeel" />
+        </label>
+
+        <label class="field-label">
+          <span>Shared Room Code (Same for you and your friend)</span>
+          <input id="roomCodeInput" class="text-input mono-input" type="text" required maxlength="24" placeholder="VESPER-01" />
+        </label>
+
+        <label class="field-label">
+          <span>Server URL (Cloudflare Workers or Local)</span>
+          <div class="input-with-action">
+            <input id="serverUrlInput" class="text-input mono-input" type="text" required placeholder="https://vesper-relay.your-name.workers.dev" />
+            <button id="testServerBtn" class="ghost-pill" type="button">Test Server</button>
+          </div>
+          <span id="serverTestResult" class="test-result hidden"></span>
+        </label>
+
+        <label class="field-label">
+          <span>Cloudflare API Token (Verify & Deploy)</span>
+          <div class="input-with-action">
+            <input id="cfTokenInput" class="text-input mono-input" type="password" placeholder="Paste Cloudflare API Token..." />
+            <button id="testCfTokenBtn" class="ghost-pill" type="button">Test Token</button>
+          </div>
+          <span id="cfTestResult" class="test-result hidden"></span>
+        </label>
+
+        <label class="field-label">
+          <span>Room Access Token (Optional)</span>
+          <input id="accessTokenInput" class="text-input mono-input" type="password" placeholder="Leave blank if not set on server" />
+        </label>
+
+        <label class="field-label">
+          <span>Auto-Idle After (Minutes)</span>
+          <input id="idleMinutesInput" class="text-input mono-input" type="number" min="1" max="120" value="5" />
+        </label>
+
+        <div class="modal-actions">
+          <button class="btn-white-full" type="submit">Save & Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+name = "vesper-relay"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "../vesper-app/dist"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "VESPER_ROOM"
+class_name = "VesperRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VesperRoom"]
